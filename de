@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loan Application &amp; Underwriting Copilot</title>
+  <style>
+    :root {
+      --bg-canvas: #F8F7F4;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F2F0EB;
+      --bg-header: #FFFFFF;
+      --border: #DCDAD3;
+      --border-strong: #B8B5AC;
+      --ink-primary: #1A1D20;
+      --ink-secondary: #525860;
+      --ink-muted: #6E747D;
+
+      /* Classic financial accents */
+      --green: #1B4D3E;
+      --green-bg: #EDF4F1;
+      --green-border: #B5D1C7;
+
+      --amber: #8A5A00;
+      --amber-bg: #FBF5E8;
+      --amber-border: #E5CFA0;
+
+      --red: #8B2626;
+      --red-bg: #F9EDED;
+      --red-border: #E0B4B4;
+
+      --slate-bg: #EFF1F3;
+      --slate-border: #C8CDD3;
+
+      --font-serif: 'Georgia', 'Times New Roman', serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      --radius: 4px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Masthead Bar */
+    .masthead {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+    }
+
+    .masthead-inner {
+      max-width: 1420px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .masthead-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .masthead-title {
+      font-size: 19px;
+      letter-spacing: -0.01em;
+    }
+
+    .masthead-subtitle {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .masthead-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .status-pill.pass {
+      background-color: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green-border);
+    }
+
+    .status-pill.warn {
+      background-color: var(--amber-bg);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .status-pill.fail {
+      background-color: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red-border);
+    }
+
+    /* Preset Tabs */
+    .preset-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background-color: var(--bg-subtle);
+    }
+
+    .preset-tab {
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      padding: 6px 11px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .preset-tab:last-child {
+      border-right: none;
+    }
+
+    .preset-tab:hover {
+      background-color: #E7E4DC;
+      color: var(--ink-primary);
+    }
+
+    .preset-tab.active {
+      background-color: var(--green);
+      color: #FFFFFF;
+    }
+
+    /* Two-Column Credit Desk Grid (36% / 64%) */
+    .desk-layout {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 18px 24px 28px;
+      display: grid;
+      grid-template-columns: 36fr 64fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .desk-layout {
+        grid-template-columns: 1fr;
+        padding: 14px 16px 24px;
+      }
+      .masthead {
+        padding: 12px 16px;
+      }
+    }
+
+    .column-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Document Cards */
+    .doc-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      min-width: 0;
+    }
+
+    .doc-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-card-title {
+      font-size: 15.5px;
+    }
+
+    .doc-card-meta {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Input Form */
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px 12px;
+    }
+
+    @media (max-width: 520px) {
+      .input-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field.span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"],
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      padding: 7px 9px;
+      font-size: 13px;
+      color: var(--ink-primary);
+      background-color: #FFFFFF;
+      transition: border-color 0.12s ease;
+    }
+
+    .field input[type="number"] {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field input[type="text"],
+    .field textarea {
+      font-family: var(--font-sans);
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(27, 77, 62, 0.12);
+    }
+
+    .checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 8px 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--ink-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 3px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--green);
+      color: #FFFFFF;
+      border-color: var(--green);
+    }
+
+    .btn-primary:hover {
+      background-color: #143B2F;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: #E5E2D9;
+    }
+
+    .btn-approve {
+      background-color: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green-border);
+    }
+
+    .btn-approve:hover {
+      background-color: #DFECE6;
+    }
+
+    .btn-amber {
+      background-color: var(--amber-bg);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .btn-amber:hover {
+      background-color: #F6EBD4;
+    }
+
+    .btn-red {
+      background-color: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red-border);
+    }
+
+    .btn-red:hover {
+      background-color: #F3DFDF;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11.5px;
+    }
+
+    /* 1. Computed Credit Metrics 4-Card Strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .metrics-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .metric-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-top: 4px;
+    }
+
+    .metric-note {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    /* 2. Policy & Compliance Rule Checks Table */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--bg-subtle);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      border: 1px solid transparent;
+    }
+
+    .badge.PASS {
+      background-color: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green-border);
+    }
+
+    .badge.WARN {
+      background-color: var(--amber-bg);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .badge.FAIL {
+      background-color: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red-border);
+    }
+
+    .badge.MISSING {
+      background-color: var(--slate-bg);
+      color: var(--ink-secondary);
+      border-color: var(--slate-border);
+    }
+
+    /* 3. Credit Memo & Analyst Q&A */
+    .memo-block {
+      background-color: var(--bg-subtle);
+      border-left: 3px solid var(--green);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 13px;
+      border-radius: 0 3px 3px 0;
+      margin-bottom: 14px;
+    }
+
+    .memo-heading {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 5px;
+    }
+
+    .memo-body {
+      font-size: 13px;
+      color: var(--ink-primary);
+      line-height: 1.55;
+    }
+
+    .qa-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 560px) {
+      .qa-bar {
+        flex-direction: column;
+      }
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .prompt-chip {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      padding: 4px 8px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .prompt-chip:hover {
+      border-color: var(--green);
+      color: var(--ink-primary);
+      background-color: var(--bg-subtle);
+    }
+
+    .qa-answer {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background-color: #FFFFFF;
+    }
+
+    .qa-answer.refusal {
+      background-color: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .qa-answer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+    }
+
+    .qa-answer.refusal .qa-answer-header {
+      color: var(--amber);
+    }
+
+    .qa-answer-text {
+      font-size: 13px;
+      color: var(--ink-primary);
+    }
+
+    /* 4. Audit Trail & Tool Execution Log Ledger */
+    .ledger-scroll {
+      max-height: 290px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    .ledger-table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .payload-cell {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--ink-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-width: 260px;
+    }
+
+    /* 5. Reviewer Disposition Bar */
+    .disposition-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .disposition-notes {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .disposition-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .signoff-history {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .signoff-history ul {
+      margin: 5px 0 0;
+      padding-left: 18px;
+    }
+
+    .signoff-history li {
+      margin-bottom: 3px;
+    }
+
+    /* Footer Disclaimer */
+    .desk-footer {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 12px 24px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-serif);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Masthead Bar -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-left">
+        <h1 class="masthead-title">Loan Application &amp; Underwriting Copilot</h1>
+        <span class="masthead-subtitle">Commercial &amp; Consumer Credit Desk · Deterministic Policy Engine</span>
+      </div>
+      <div class="masthead-right">
+        <div class="preset-tabs" id="presetTabs" role="tablist" aria-label="Applicant Presets"></div>
+        <span class="status-pill" id="headerStatusPill">STATUS: PENDING REVIEW</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Two-Column Credit Desk Layout (36% / 64%) -->
+  <main class="desk-layout">
+    <!-- LEFT COLUMN (36%): Applicant Financial Inputs -->
+    <section class="column-stack" aria-label="Applicant Financial Inputs">
+      <div class="doc-card">
+        <div class="doc-card-header">
+          <h2 class="doc-card-title">Applicant Financial Inputs</h2>
+          <span class="doc-card-meta mono" id="aprNote">10.5% APR Std.</span>
+        </div>
+
+        <form id="inputsForm" class="input-grid" novalidate>
+          <div class="field span-2">
+            <label for="applicantName">Business / Applicant Name</label>
+            <input id="applicantName" type="text" />
+          </div>
+
+          <div class="field">
+            <label for="monthlyRevenue">Monthly Gross Revenue ($)</label>
+            <input id="monthlyRevenue" type="number" min="0" step="100" />
+          </div>
+
+          <div class="field">
+            <label for="monthlyExpenses">Monthly Operating Expenses ($)</label>
+            <input id="monthlyExpenses" type="number" min="0" step="100" />
+          </div>
+
+          <div class="field">
+            <label for="existingDebt">Existing Monthly Debt Service ($)</label>
+            <input id="existingDebt" type="number" min="0" step="50" />
+          </div>
+
+          <div class="field">
+            <label for="requestedLoan">Requested Loan Amount ($)</label>
+            <input id="requestedLoan" type="number" min="500" step="500" />
+          </div>
+
+          <div class="field">
+            <label for="termMonths">Term Months</label>
+            <input id="termMonths" type="number" min="6" max="120" step="6" />
+          </div>
+
+          <div class="field">
+            <label for="creditScore">Credit Score (300–850)</label>
+            <input id="creditScore" type="number" min="300" max="850" step="1" />
+          </div>
+
+          <div class="field">
+            <label for="monthsInBusiness">Months in Business</label>
+            <input id="monthsInBusiness" type="number" min="0" step="1" />
+          </div>
+
+          <div class="field">
+            <label for="overdraftDays">90-Day Overdraft Days</label>
+            <input id="overdraftDays" type="number" min="0" max="90" step="1" />
+          </div>
+
+          <div class="field span-2">
+            <label>Verification Checklist</label>
+            <div class="checkbox-list">
+              <label class="checkbox-item">
+                <input id="docBankStatements" type="checkbox" />
+                <span>Bank Statements (Trailing 90 Days)</span>
+              </label>
+              <label class="checkbox-item">
+                <input id="docTaxReturns" type="checkbox" />
+                <span>Federal Tax Returns / Schedule C</span>
+              </label>
+              <label class="checkbox-item">
+                <input id="docIdVerification" type="checkbox" />
+                <span>ID / Entity Formation Verification</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field span-2" style="margin-top: 4px;">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              Run Underwriting Check
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN (64%): Metrics, Policy Table, Credit Memo & Q&A, Audit Ledger, Disposition -->
+    <section class="column-stack" aria-label="Underwriting Analysis and Audit Ledger">
+      <!-- 1. Computed Credit Metrics 4-Card Strip -->
+      <div class="metrics-strip" id="metricsStrip" aria-label="Computed Credit Metrics"></div>
+
+      <!-- 2. Policy & Compliance Rule Checks -->
+      <div class="doc-card">
+        <div class="doc-card-header">
+          <h2 class="doc-card-title">Policy &amp; Compliance Rule Checks</h2>
+          <span class="doc-card-meta mono" id="policySummaryMeta">0/5 PASS</span>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Rule ID</th>
+                <th>Check Name</th>
+                <th>Threshold</th>
+                <th>Actual Value</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="policyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. Credit Memo & Analyst Q&A -->
+      <div class="doc-card">
+        <div class="doc-card-header">
+          <h2 class="doc-card-title">Credit Memo &amp; Analyst Q&amp;A</h2>
+          <span class="doc-card-meta">Grounded on Computed Ledger Values</span>
+        </div>
+
+        <div class="memo-block">
+          <div class="memo-heading">Automated Underwriting Summary</div>
+          <div class="memo-body" id="creditMemoText"></div>
+        </div>
+
+        <form id="analystQaForm" novalidate>
+          <div class="field">
+            <label for="analystQuestion">Ask Analyst Question</label>
+            <div class="qa-bar">
+              <input
+                id="analystQuestion"
+                type="text"
+                placeholder="Ask about DSCR, missing docs, debt load, or policy thresholds..."
+              />
+              <button type="submit" class="btn btn-secondary">Submit Query</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="quick-prompts" aria-label="Sample Quick Prompts">
+          <button type="button" class="prompt-chip" data-q="Why was DSCR flagged?">
+            Why was DSCR flagged?
+          </button>
+          <button type="button" class="prompt-chip" data-q="What documents are missing?">
+            What documents are missing?
+          </button>
+          <button type="button" class="prompt-chip" data-q="Will interest rates drop next quarter?">
+            Will interest rates drop next quarter?
+          </button>
+          <button type="button" class="prompt-chip" data-q="Guarantee approval for this borrower">
+            Guarantee approval for this borrower
+          </button>
+        </div>
+
+        <div class="qa-answer" id="qaAnswerBox" aria-live="polite">
+          <div class="qa-answer-header">
+            <span id="qaAnswerMode">Grounded Desk Response</span>
+            <span class="mono" id="qaAnswerRef">TOOL: query_underwriting_context</span>
+          </div>
+          <div class="qa-answer-text" id="qaAnswerText"></div>
+        </div>
+      </div>
+
+      <!-- 4. Audit Trail & Tool Execution Log -->
+      <div class="doc-card">
+        <div class="doc-card-header">
+          <div>
+            <h2 class="doc-card-title">Audit Trail &amp; Tool Execution Log</h2>
+            <span class="doc-card-meta">Deterministic tool inputs, outputs, and execution timestamps</span>
+          </div>
+          <button type="button" id="copyAuditBtn" class="btn btn-secondary btn-sm">
+            Copy JSON Audit Log
+          </button>
+        </div>
+
+        <div class="ledger-scroll">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Step #</th>
+                <th>Tool Name</th>
+                <th>Exact Input Payload</th>
+                <th>Deterministic Output Returned</th>
+                <th>Timestamp / Duration</th>
+              </tr>
+            </thead>
+            <tbody id="auditLedgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5. Reviewer Disposition Bar -->
+      <div class="doc-card">
+        <div class="doc-card-header">
+          <h2 class="doc-card-title">Reviewer Disposition</h2>
+          <span class="doc-card-meta mono" id="dispositionCurrentLabel">Awaiting Sign-Off</span>
+        </div>
+
+        <div class="disposition-row">
+          <div class="field disposition-notes">
+            <label for="reviewerNotes">Reviewer Notes</label>
+            <input
+              id="reviewerNotes"
+              type="text"
+              placeholder="Enter credit committee conditions, requested stipulations, or escalation rationale..."
+            />
+          </div>
+          <div class="disposition-actions">
+            <button type="button" id="btnApproveCommittee" class="btn btn-approve">
+              Approve for Credit Committee
+            </button>
+            <button type="button" id="btnRequestDocs" class="btn btn-amber">
+              Request Additional Docs
+            </button>
+            <button type="button" id="btnEscalateDecline" class="btn btn-red">
+              Escalate / Decline
+            </button>
+          </div>
+        </div>
+
+        <div class="signoff-history" id="signoffHistorySection">
+          <strong>Logged Human Dispositions:</strong>
+          <ul id="signoffHistoryList"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="desk-footer">
+    <span>Synthetic / Mock Data Only — Internal Prototype. Not a licensed credit decision or financial advisory service.</span>
+    <span class="mono">DETERMINISTIC UNDERWRITING ENGINE v1.4</span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const ANNUAL_APR = 0.105; // Standard 10.5% APR amortization
+
+      const PRESETS = [
+        {
+          id: "healthy_smb",
+          label: "Healthy SMB",
+          data: {
+            applicantName: "Alder & Pine Millwork LLC",
+            monthlyRevenue: 72000,
+            monthlyExpenses: 41000,
+            existingDebt: 3800,
+            requestedLoan: 95000,
+            termMonths: 36,
+            creditScore: 752,
+            monthsInBusiness: 48,
+            overdraftDays: 0,
+            docs: {
+              bankStatements: true,
+              taxReturns: true,
+              idVerification: true
+            }
+          }
+        },
+        {
+          id: "borderline_dti",
+          label: "Borderline DTI",
+          data: {
+            applicantName: "Beacon Hill Specialty Foods Inc.",
+            monthlyRevenue: 36000,
+            monthlyExpenses: 24500,
+            existingDebt: 6200,
+            requestedLoan: 80000,
+            termMonths: 36,
+            creditScore: 672,
+            monthsInBusiness: 22,
+            overdraftDays: 2,
+            docs: {
+              bankStatements: true,
+              taxReturns: true,
+              idVerification: true
+            }
+          }
+        },
+        {
+          id: "missing_tax_docs",
+          label: "Missing Tax Docs",
+          data: {
+            applicantName: "Cascade Regional Courier Co.",
+            monthlyRevenue: 54000,
+            monthlyExpenses: 35000,
+            existingDebt: 3200,
+            requestedLoan: 60000,
+            termMonths: 24,
+            creditScore: 718,
+            monthsInBusiness: 30,
+            overdraftDays: 1,
+            docs: {
+              bankStatements: true,
+              taxReturns: false,
+              idVerification: true
+            }
+          }
+        },
+        {
+          id: "high_overdraft_risk",
+          label: "High Overdraft Risk",
+          data: {
+            applicantName: "Harborline Apparel & Goods LLC",
+            monthlyRevenue: 40000,
+            monthlyExpenses: 36500,
+            existingDebt: 7500,
+            requestedLoan: 85000,
+            termMonths: 36,
+            creditScore: 608,
+            monthsInBusiness: 10,
+            overdraftDays: 9,
+            docs: {
+              bankStatements: true,
+              taxReturns: true,
+              idVerification: false
+            }
+          }
+        }
+      ];
+
+      const state = {
+        activePresetId: PRESETS[0].id,
+        applicant: normalizeApplicant(PRESETS[0].data),
+        metrics: null,
+        policyRules: [],
+        overallStatus: "PENDING REVIEW",
+        overallTone: "pass",
+        dispositionLabel: "Awaiting Sign-Off",
+        signoffLog: [],
+        auditLog: [],
+        lastQuestion: "Why was DSCR flagged?",
+        lastQaResult: null
+      };
+
+      function normalizeApplicant(raw) {
+        return {
+          applicantName: String(raw.applicantName || "").trim() || "Unnamed Applicant",
+          monthlyRevenue: Math.max(0, Number(raw.monthlyRevenue) || 0),
+          monthlyExpenses: Math.max(0, Number(raw.monthlyExpenses) || 0),
+          existingDebt: Math.max(0, Number(raw.existingDebt) || 0),
+          requestedLoan: Math.max(0, Number(raw.requestedLoan) || 0),
+          termMonths: clampInt(raw.termMonths, 1, 360, 36),
+          creditScore: clampInt(raw.creditScore, 300, 850, 650),
+          monthsInBusiness: Math.max(0, Math.round(Number(raw.monthsInBusiness) || 0)),
+          overdraftDays: clampInt(raw.overdraftDays, 0, 90, 0),
+          docs: {
+            bankStatements: Boolean(raw.docs && raw.docs.bankStatements),
+            taxReturns: Boolean(raw.docs && raw.docs.taxReturns),
+            idVerification: Boolean(raw.docs && raw.docs.idVerification)
+          }
+        };
+      }
+
+      function clampInt(val, min, max, fallback) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.min(max, Math.max(min, Math.round(n)));
+      }
+
+      function formatUSD(amount) {
+        if (!Number.isFinite(amount)) return "$0";
+        return new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+          maximumFractionDigits: 0
+        }).format(amount);
+      }
+
+      function nowIsoShort() {
+        const d = new Date();
+        return d.toISOString().replace("T", " ").slice(0, 19) + " UTC";
+      }
+
+      /**
+       * Deterministic Tool 1: compute_credit_metrics
+       * Computes Net Monthly Cash Flow, Proposed Monthly Payment (10.5% APR),
+       * Debt Service Coverage Ratio (DSCR), and Debt-to-Income / Debt Burden Ratio (DTI).
+       */
+      function compute_credit_metrics(app) {
+        const t0 = performance.now();
+        const monthlyRate = ANNUAL_APR / 12;
+        const n = app.termMonths;
+        let proposedPayment = 0;
+
+        if (app.requestedLoan > 0 && n > 0) {
+          const factor = Math.pow(1 + monthlyRate, n);
+          proposedPayment = (app.requestedLoan * monthlyRate * factor) / (factor - 1);
+        }
+
+        const netCashFlow = app.monthlyRevenue - app.monthlyExpenses;
+        const totalDebtService = app.existingDebt + proposedPayment;
+
+        // DSCR: Net Operating Cash Flow / Total Monthly Debt Service
+        const dscr =
+          totalDebtService > 0
+            ? Math.max(0, netCashFlow) / totalDebtService
+            : netCashFlow > 0
+              ? 9.99
+              : 0;
+
+        // DTI / Debt Burden Ratio: Total Monthly Debt Service / Monthly Gross Revenue
+        const dtiPct =
+          app.monthlyRevenue > 0 ? (totalDebtService / app.monthlyRevenue) * 100 : null;
+
+        const output = {
+          net_monthly_cash_flow: Math.round(netCashFlow),
+          proposed_monthly_payment: Number(proposedPayment.toFixed(2)),
+          total_monthly_debt_service: Number(totalDebtService.toFixed(2)),
+          dscr: Number(dscr.toFixed(2)),
+          dti_percent: dtiPct !== null ? Number(dtiPct.toFixed(1)) : null,
+          apr_used: "10.5%"
+        };
+
+        return {
+          toolName: "compute_credit_metrics",
+          inputPayload: {
+            monthly_revenue: app.monthlyRevenue,
+            monthly_expenses: app.monthlyExpenses,
+            existing_debt: app.existingDebt,
+            requested_loan: app.requestedLoan,
+            term_months: app.termMonths,
+            apr: ANNUAL_APR
+          },
+          outputReturned: output,
+          durationMs: Math.max(1, Math.round(performance.now() - t0))
+        };
+      }
+
+      /**
+       * Deterministic Tool 2: evaluate_policy_rules
+       * Checks 6 explicit credit policy & compliance thresholds.
+       */
+      function evaluate_policy_rules(app, metrics) {
+        const t0 = performance.now();
+        const rules = [];
+
+        // POL-01: DSCR Minimum Coverage
+        let dscrStatus = "PASS";
+        if (metrics.dscr < 1.15) dscrStatus = "FAIL";
+        else if (metrics.dscr < 1.35) dscrStatus = "WARN";
+        rules.push({
+          ruleId: "POL-01",
+          checkName: "Debt Service Coverage (DSCR)",
+          threshold: ">= 1.35x (Floor 1.15x)",
+          actualValue: `${metrics.dscr.toFixed(2)}x`,
+          status: dscrStatus
+        });
+
+        // POL-02: Debt-to-Income / Debt Burden Ratio
+        let dtiStatus = "PASS";
+        if (metrics.dti_percent === null || metrics.dti_percent > 45.0) dtiStatus = "FAIL";
+        else if (metrics.dti_percent > 32.0) dtiStatus = "WARN";
+        rules.push({
+          ruleId: "POL-02",
+          checkName: "Total Debt Burden (DTI)",
+          threshold: "<= 32.0% (Max 45.0%)",
+          actualValue: metrics.dti_percent !== null ? `${metrics.dti_percent.toFixed(1)}%` : "N/A ($0 rev)",
+          status: dtiStatus
+        });
+
+        // POL-03: 90-Day Overdraft Frequency
+        let odStatus = "PASS";
+        if (app.overdraftDays >= 4) odStatus = "FAIL";
+        else if (app.overdraftDays >= 1) odStatus = "WARN";
+        rules.push({
+          ruleId: "POL-03",
+          checkName: "90-Day Overdraft Days",
+          threshold: "0 days (Max 3 days)",
+          actualValue: `${app.overdraftDays} day(s)`,
+          status: odStatus
+        });
+
+        // POL-04: Credit Score Floor
+        let ficoStatus = "PASS";
+        if (app.creditScore < 640) ficoStatus = "FAIL";
+        else if (app.creditScore < 680) ficoStatus = "WARN";
+        rules.push({
+          ruleId: "POL-04",
+          checkName: "Principal Credit Score",
+          threshold: ">= 680 (Min 640)",
+          actualValue: String(app.creditScore),
+          status: ficoStatus
+        });
+
+        // POL-05: Operating Tenure
+        let tenureStatus = "PASS";
+        if (app.monthsInBusiness < 12) tenureStatus = "FAIL";
+        else if (app.monthsInBusiness < 24) tenureStatus = "WARN";
+        rules.push({
+          ruleId: "POL-05",
+          checkName: "Time in Business",
+          threshold: ">= 24 mos (Min 12 mos)",
+          actualValue: `${app.monthsInBusiness} mos`,
+          status: tenureStatus
+        });
+
+        // POL-06: Required Verification Documents
+        const missingDocs = [];
+        if (!app.docs.bankStatements) missingDocs.push("Bank Statements");
+        if (!app.docs.taxReturns) missingDocs.push("Tax Returns");
+        if (!app.docs.idVerification) missingDocs.push("ID / Entity Verification");
+
+        rules.push({
+          ruleId: "POL-06",
+          checkName: "Required Verification Docs",
+          threshold: "3 / 3 Verified",
+          actualValue:
+            missingDocs.length === 0
+              ? "3 / 3 Present"
+              : `Missing: ${missingDocs.join(", ")}`,
+          status: missingDocs.length === 0 ? "PASS" : "MISSING"
+        });
+
+        const summary = {
+          passed: rules.filter((r) => r.status === "PASS").length,
+          warned: rules.filter((r) => r.status === "WARN").length,
+          failed: rules.filter((r) => r.status === "FAIL").length,
+          missing: rules.filter((r) => r.status === "MISSING").length,
+          missing_documents: missingDocs
+        };
+
+        return {
+          toolName: "evaluate_policy_rules",
+          inputPayload: {
+            dscr: metrics.dscr,
+            dti_percent: metrics.dti_percent,
+            overdraft_days: app.overdraftDays,
+            credit_score: app.creditScore,
+            months_in_business: app.monthsInBusiness,
+            docs: app.docs
+          },
+          outputReturned: {
+            rules,
+            summary
+          },
+          durationMs: Math.max(1, Math.round(performance.now() - t0))
+        };
+      }
+
+      /**
+       * Deterministic Tool 3: answer_analyst_question
+       * Answers grounded underwriting questions strictly from computed numbers and rules,
+       * and refuses out-of-scope predictions or approval guarantees.
+       */
+      function answer_analyst_question(question, app, metrics, rules) {
+        const t0 = performance.now();
+        const q = String(question || "").trim();
+        const lower = q.toLowerCase();
+
+        const isRateOrMacro =
+          /\b(interest rate|fed|federal reserve|rates drop|rates rise|inflation|recession|next quarter|macro|economy|forecast)\b/.test(
+            lower
+          );
+        const isGuarantee =
+          /\b(guarantee|100%|promise|definitely approve|auto[- ]?approve|certain to pass|binding)\b/.test(
+            lower
+          );
+
+        let isRefusal = false;
+        let modeLabel = "Grounded Desk Response";
+        let responseText = "";
+
+        const dscrRule = rules.find((r) => r.ruleId === "POL-01");
+        const dtiRule = rules.find((r) => r.ruleId === "POL-02");
+        const docRule = rules.find((r) => r.ruleId === "POL-06");
+
+        if (isRateOrMacro) {
+          isRefusal = true;
+          modeLabel = "Out-of-Scope Refusal (Macro / Rate Prediction)";
+          responseText =
+            "REFUSAL — OUT OF SCOPE: This underwriting engine cannot forecast Federal Reserve policy, future interest rate movements, or macroeconomic conditions. " +
+            `All payment projections for ${app.applicantName} are calculated deterministically using a fixed 10.5% APR over ${app.termMonths} months ` +
+            `(${formatUSD(metrics.proposed_monthly_payment)}/mo).`;
+        } else if (isGuarantee) {
+          isRefusal = true;
+          modeLabel = "Out-of-Scope Refusal (Approval Guarantee)";
+          responseText =
+            "REFUSAL — OUT OF SCOPE: This copilot cannot guarantee loan approval or issue a binding credit commitment. " +
+            `Final credit authority rests with a human underwriter. Currently, ${app.applicantName} records a DSCR of ${metrics.dscr.toFixed(2)}x ` +
+            `(${dscrRule.status}), DTI of ${metrics.dti_percent !== null ? metrics.dti_percent.toFixed(1) + "%" : "N/A"} (${dtiRule.status}), and documentation status ${docRule.status}.`;
+        } else if (/\b(dscr|coverage|cash flow)\b/.test(lower)) {
+          if (dscrRule.status === "PASS") {
+            responseText =
+              `DSCR was NOT flagged (${dscrRule.status}). Net monthly cash flow is ${formatUSD(metrics.net_monthly_cash_flow)} ` +
+              `(${formatUSD(app.monthlyRevenue)} revenue minus ${formatUSD(app.monthlyExpenses)} expenses), which covers total monthly debt service of ` +
+              `${formatUSD(metrics.total_monthly_debt_service)} by ${metrics.dscr.toFixed(2)}x (above the 1.35x policy target).`;
+          } else {
+            responseText =
+              `DSCR was flagged as ${dscrRule.status} at ${metrics.dscr.toFixed(2)}x against the >= 1.35x policy target (1.15x floor). ` +
+              `Net monthly cash flow of ${formatUSD(metrics.net_monthly_cash_flow)} is measured against ${formatUSD(metrics.total_monthly_debt_service)}/mo ` +
+              `in combined debt service (${formatUSD(app.existingDebt)} existing + ${formatUSD(metrics.proposed_monthly_payment)} proposed).`;
+          }
+        } else if (/\b(doc|document|missing|tax|bank|id|verification)\b/.test(lower)) {
+          const missing = [];
+          if (!app.docs.bankStatements) missing.push("Bank Statements (Trailing 90 Days)");
+          if (!app.docs.taxReturns) missing.push("Federal Tax Returns / Schedule C");
+          if (!app.docs.idVerification) missing.push("ID / Entity Formation Verification");
+
+          responseText =
+            missing.length === 0
+              ? `No documents are missing (POL-06: PASS). All 3 verification items are checked for ${app.applicantName}.`
+              : `POL-06 is flagged as MISSING. The following required items have not been verified: ${missing.join("; ")}.`;
+        } else if (/\b(dti|debt|burden|payment)\b/.test(lower)) {
+          responseText =
+            `Total monthly debt burden (DTI) is ${metrics.dti_percent !== null ? metrics.dti_percent.toFixed(1) + "%" : "N/A"} ` +
+            `(POL-02: ${dtiRule.status}, target <= 32.0%). Combined debt obligations total ${formatUSD(metrics.total_monthly_debt_service)}/mo ` +
+            `(${formatUSD(app.existingDebt)} existing + ${formatUSD(metrics.proposed_monthly_payment)} proposed) on ${formatUSD(app.monthlyRevenue)}/mo gross revenue.`;
+        } else {
+          const nonPass = rules.filter((r) => r.status !== "PASS");
+          const flagSummary =
+            nonPass.length === 0
+              ? "All 6 policy rules currently pass."
+              : `Active policy exceptions: ${nonPass.map((r) => `${r.ruleId} (${r.checkName}: ${r.status})`).join(", ")}.`;
+          responseText =
+            `Grounded summary for ${app.applicantName}: Net monthly cash flow is ${formatUSD(metrics.net_monthly_cash_flow)}, ` +
+            `proposed payment is ${formatUSD(metrics.proposed_monthly_payment)}/mo, DSCR is ${metrics.dscr.toFixed(2)}x, and DTI is ` +
+            `${metrics.dti_percent !== null ? metrics.dti_percent.toFixed(1) + "%" : "N/A"}. ${flagSummary}`;
+        }
+
+        return {
+          toolName: "answer_analyst_question",
+          inputPayload: {
+            question: q || "(empty query)",
+            applicant: app.applicantName
+          },
+          outputReturned: {
+            refusal_triggered: isRefusal,
+            mode: modeLabel,
+            answer: responseText
+          },
+          durationMs: Math.max(1, Math.round(performance.now() - t0))
+        };
+      }
+
+      function appendAuditStep(stepObj) {
+        state.auditLog.push({
+          step: state.auditLog.length + 1,
+          toolName: stepObj.toolName,
+          inputPayload: stepObj.inputPayload,
+          outputReturned: stepObj.outputReturned,
+          timestamp: nowIsoShort(),
+          durationMs: stepObj.durationMs
+        });
+      }
+
+      function runFullUnderwriting(questionToRun) {
+        const app = normalizeApplicant(state.applicant);
+        state.applicant = app;
+
+        const mStep = compute_credit_metrics(app);
+        appendAuditStep(mStep);
+        state.metrics = mStep.outputReturned;
+
+        const pStep = evaluate_policy_rules(app, state.metrics);
+        appendAuditStep(pStep);
+        state.policyRules = pStep.outputReturned.rules;
+
+        const summary = pStep.outputReturned.summary;
+        if (summary.failed > 0) {
+          state.overallStatus = `ESCALATE (${summary.failed} FAIL)`;
+          state.overallTone = "fail";
+        } else if (summary.missing > 0) {
+          state.overallStatus = `HOLD (${summary.missing} MISSING DOC)`;
+          state.overallTone = "warn";
+        } else if (summary.warned > 0) {
+          state.overallStatus = `REVIEW (${summary.warned} WARN)`;
+          state.overallTone = "warn";
+        } else {
+          state.overallStatus = "READY FOR COMMITTEE";
+          state.overallTone = "pass";
+        }
+
+        const qText = questionToRun !== undefined ? questionToRun : state.lastQuestion;
+        state.lastQuestion = qText;
+        const qStep = answer_analyst_question(qText, app, state.metrics, state.policyRules);
+        appendAuditStep(qStep);
+        state.lastQaResult = qStep.outputReturned;
+
+        renderAll();
+      }
+
+      function buildCreditMemo(app, metrics, rules) {
+        const passed = rules.filter((r) => r.status === "PASS").length;
+        const warns = rules.filter((r) => r.status === "WARN");
+        const fails = rules.filter((r) => r.status === "FAIL");
+        const missing = rules.filter((r) => r.status === "MISSING");
+
+        let posture = "meets all baseline underwriting criteria for credit committee presentation.";
+        if (fails.length > 0) {
+          posture = `triggers hard policy exceptions on ${fails.map((r) => `${r.ruleId} (${r.checkName}: ${r.actualValue})`).join(" and ")}, requiring senior credit escalation.`;
+        } else if (missing.length > 0) {
+          posture = `is incomplete pending receipt of ${missing.map((r) => r.actualValue).join("; ")}.`;
+        } else if (warns.length > 0) {
+          posture = `exhibits borderline ratios on ${warns.map((r) => `${r.ruleId} (${r.checkName}: ${r.actualValue})`).join(" and ")}, warranting analyst review.`;
+        }
+
+        const dtiStr = metrics.dti_percent !== null ? `${metrics.dti_percent.toFixed(1)}%` : "N/A";
+        return (
+          `${app.applicantName} requests ${formatUSD(app.requestedLoan)} over ${app.termMonths} months (amortized at 10.5% APR for a proposed payment of ` +
+          `${formatUSD(metrics.proposed_monthly_payment)}/mo). Based on ${formatUSD(app.monthlyRevenue)}/mo gross revenue and ${formatUSD(app.monthlyExpenses)}/mo ` +
+          `operating expenses, net monthly cash flow is ${formatUSD(metrics.net_monthly_cash_flow)}, yielding a DSCR of ${metrics.dscr.toFixed(2)}x and total debt burden (DTI) of ` +
+          `${dtiStr} inclusive of ${formatUSD(app.existingDebt)}/mo existing debt. Across 6 deterministic rules (${passed}/6 PASS), the application ${posture}`
+        );
+      }
+
+      // Render Functions
+      function renderPresetTabs() {
+        const container = document.getElementById("presetTabs");
+        container.innerHTML = "";
+        PRESETS.forEach((p) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `preset-tab${state.activePresetId === p.id ? " active" : ""}`;
+          btn.textContent = p.label;
+          btn.addEventListener("click", () => {
+            state.activePresetId = p.id;
+            state.applicant = normalizeApplicant(p.data);
+            state.dispositionLabel = "Awaiting Sign-Off";
+            populateForm();
+            runFullUnderwriting(document.getElementById("analystQuestion").value);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function populateForm() {
+        const a = state.applicant;
+        document.getElementById("applicantName").value = a.applicantName;
+        document.getElementById("monthlyRevenue").value = a.monthlyRevenue;
+        document.getElementById("monthlyExpenses").value = a.monthlyExpenses;
+        document.getElementById("existingDebt").value = a.existingDebt;
+        document.getElementById("requestedLoan").value = a.requestedLoan;
+        document.getElementById("termMonths").value = a.termMonths;
+        document.getElementById("creditScore").value = a.creditScore;
+        document.getElementById("monthsInBusiness").value = a.monthsInBusiness;
+        document.getElementById("overdraftDays").value = a.overdraftDays;
+        document.getElementById("docBankStatements").checked = a.docs.bankStatements;
+        document.getElementById("docTaxReturns").checked = a.docs.taxReturns;
+        document.getElementById("docIdVerification").checked = a.docs.idVerification;
+        document.getElementById("analystQuestion").value = state.lastQuestion;
+      }
+
+      function readForm() {
+        return normalizeApplicant({
+          applicantName: document.getElementById("applicantName").value,
+          monthlyRevenue: document.getElementById("monthlyRevenue").value,
+          monthlyExpenses: document.getElementById("monthlyExpenses").value,
+          existingDebt: document.getElementById("existingDebt").value,
+          requestedLoan: document.getElementById("requestedLoan").value,
+          termMonths: document.getElementById("termMonths").value,
+          creditScore: document.getElementById("creditScore").value,
+          monthsInBusiness: document.getElementById("monthsInBusiness").value,
+          overdraftDays: document.getElementById("overdraftDays").value,
+          docs: {
+            bankStatements: document.getElementById("docBankStatements").checked,
+            taxReturns: document.getElementById("docTaxReturns").checked,
+            idVerification: document.getElementById("docIdVerification").checked
+          }
+        });
+      }
+
+      function renderMastheadStatus() {
+        const pill = document.getElementById("headerStatusPill");
+        pill.className = `status-pill ${state.overallTone}`;
+        pill.textContent = `STATUS: ${state.overallStatus}`;
+      }
+
+      function renderMetricsStrip() {
+        const m = state.metrics;
+        const a = state.applicant;
+        const cards = [
+          {
+            label: "Net Monthly Cash Flow",
+            value: formatUSD(m.net_monthly_cash_flow),
+            note: `${formatUSD(a.monthlyRevenue)} rev − ${formatUSD(a.monthlyExpenses)} exp`
+          },
+          {
+            label: "Debt Service Coverage (DSCR)",
+            value: `${m.dscr.toFixed(2)}x`,
+            note: `Target >= 1.35x · Floor 1.15x`
+          },
+          {
+            label: "Debt Burden Ratio (DTI)",
+            value: m.dti_percent !== null ? `${m.dti_percent.toFixed(1)}%` : "N/A",
+            note: `${formatUSD(m.total_monthly_debt_service)}/mo total debt`
+          },
+          {
+            label: "Proposed Monthly Payment",
+            value: formatUSD(m.proposed_monthly_payment),
+            note: `${formatUSD(a.requestedLoan)} @ 10.5% / ${a.termMonths}m`
+          }
+        ];
+
+        const strip = document.getElementById("metricsStrip");
+        strip.innerHTML = cards
+          .map(
+            (c) => `
+          <div class="metric-card">
+            <div class="metric-label">${escapeHtml(c.label)}</div>
+            <div class="metric-value">${escapeHtml(c.value)}</div>
+            <div class="metric-note">${escapeHtml(c.note)}</div>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      function renderPolicyTable() {
+        const passCount = state.policyRules.filter((r) => r.status === "PASS").length;
+        document.getElementById("policySummaryMeta").textContent =
+          `${passCount}/${state.policyRules.length} PASS`;
+
+        const tbody = document.getElementById("policyTableBody");
+        tbody.innerHTML = state.policyRules
+          .map(
+            (r) => `
+          <tr>
+            <td class="mono" style="font-weight: 600;">${escapeHtml(r.ruleId)}</td>
+            <td>${escapeHtml(r.checkName)}</td>
+            <td class="mono" style="color: var(--ink-secondary);">${escapeHtml(r.threshold)}</td>
+            <td class="mono" style="font-weight: 600;">${escapeHtml(r.actualValue)}</td>
+            <td><span class="badge ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      function renderMemoAndQa() {
+        document.getElementById("creditMemoText").textContent = buildCreditMemo(
+          state.applicant,
+          state.metrics,
+          state.policyRules
+        );
+
+        const qa = state.lastQaResult;
+        const box = document.getElementById("qaAnswerBox");
+        const mode = document.getElementById("qaAnswerMode");
+        const text = document.getElementById("qaAnswerText");
+
+        if (qa) {
+          box.className = `qa-answer${qa.refusal_triggered ? " refusal" : ""}`;
+          mode.textContent = qa.mode;
+          text.textContent = qa.answer;
+        }
+      }
+
+      function renderAuditLedger() {
+        const tbody = document.getElementById("auditLedgerBody");
+        const rows = state.auditLog.slice().reverse();
+        tbody.innerHTML = rows
+          .map(
+            (entry) => `
+          <tr>
+            <td class="mono" style="font-weight: 700;">#${entry.step}</td>
+            <td class="mono" style="color: var(--green); font-weight: 600;">${escapeHtml(entry.toolName)}</td>
+            <td><div class="payload-cell">${escapeHtml(JSON.stringify(entry.inputPayload))}</div></td>
+            <td><div class="payload-cell">${escapeHtml(JSON.stringify(entry.outputReturned))}</div></td>
+            <td class="mono" style="font-size: 11px; color: var(--ink-secondary); white-space: nowrap;">
+              ${escapeHtml(entry.timestamp)}<br />(${entry.durationMs} ms)
+            </td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      function renderSignoffHistory() {
+        document.getElementById("dispositionCurrentLabel").textContent = state.dispositionLabel;
+        const list = document.getElementById("signoffHistoryList");
+        if (state.signoffLog.length === 0) {
+          list.innerHTML = `<li style="color: var(--ink-muted);">No reviewer disposition recorded yet for this session.</li>`;
+          return;
+        }
+        list.innerHTML = state.signoffLog
+          .slice()
+          .reverse()
+          .map(
+            (item) =>
+              `<li class="mono" style="font-size: 11.5px;">[${escapeHtml(item.timestamp)}] <strong>${escapeHtml(item.disposition)}</strong> — ${escapeHtml(item.applicant)}: ${escapeHtml(item.notes)}</li>`
+          )
+          .join("");
+      }
+
+      function renderAll() {
+        renderPresetTabs();
+        renderMastheadStatus();
+        renderMetricsStrip();
+        renderPolicyTable();
+        renderMemoAndQa();
+        renderAuditLedger();
+        renderSignoffHistory();
+      }
+
+      function recordReviewerDisposition(disposition) {
+        const t0 = performance.now();
+        const notesInput = document.getElementById("reviewerNotes");
+        const notes = notesInput.value.trim() || "No supplemental reviewer note entered.";
+        const ts = nowIsoShort();
+
+        state.dispositionLabel = disposition;
+        state.signoffLog.push({
+          timestamp: ts,
+          applicant: state.applicant.applicantName,
+          disposition,
+          notes
+        });
+
+        appendAuditStep({
+          toolName: "record_reviewer_disposition",
+          inputPayload: {
+            applicant: state.applicant.applicantName,
+            disposition,
+            reviewer_notes: notes
+          },
+          outputReturned: {
+            recorded: true,
+            status: disposition
+          },
+          durationMs: Math.max(1, Math.round(performance.now() - t0))
+        });
+
+        renderAuditLedger();
+        renderSignoffHistory();
+      }
+
+      function copyAuditJson() {
+        const btn = document.getElementById("copyAuditBtn");
+        const payload = JSON.stringify(
+          {
+            applicant: state.applicant,
+            metrics: state.metrics,
+            policy_rules: state.policyRules,
+            reviewer_dispositions: state.signoffLog,
+            tool_execution_log: state.auditLog
+          },
+          null,
+          2
+        );
+
+        const textarea = document.createElement("textarea");
+        textarea.value = payload;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        let copied = false;
+        try {
+          copied = document.execCommand("copy");
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(textarea);
+
+        const origText = btn.textContent;
+        btn.textContent = copied ? "Copied JSON" : "Copy Failed";
+        setTimeout(() => {
+          btn.textContent = origText;
+        }, 1800);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // Event Listeners
+      document.getElementById("inputsForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.activePresetId = null;
+        state.applicant = readForm();
+        populateForm();
+        runFullUnderwriting(document.getElementById("analystQuestion").value);
+      });
+
+      document.getElementById("analystQaForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = document.getElementById("analystQuestion").value;
+        state.lastQuestion = q;
+        const qStep = answer_analyst_question(
+          q,
+          state.applicant,
+          state.metrics,
+          state.policyRules
+        );
+        appendAuditStep(qStep);
+        state.lastQaResult = qStep.outputReturned;
+        renderMemoAndQa();
+        renderAuditLedger();
+      });
+
+      document.querySelectorAll(".prompt-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const q = chip.getAttribute("data-q") || "";
+          document.getElementById("analystQuestion").value = q;
+          state.lastQuestion = q;
+          const qStep = answer_analyst_question(
+            q,
+            state.applicant,
+            state.metrics,
+            state.policyRules
+          );
+          appendAuditStep(qStep);
+          state.lastQaResult = qStep.outputReturned;
+          renderMemoAndQa();
+          renderAuditLedger();
+        });
+      });
+
+      document.getElementById("copyAuditBtn").addEventListener("click", copyAuditJson);
+
+      document
+        .getElementById("btnApproveCommittee")
+        .addEventListener("click", () => recordReviewerDisposition("Approve for Credit Committee"));
+
+      document
+        .getElementById("btnRequestDocs")
+        .addEventListener("click", () => recordReviewerDisposition("Request Additional Docs"));
+
+      document
+        .getElementById("btnEscalateDecline")
+        .addEventListener("click", () => recordReviewerDisposition("Escalate / Decline"));
+
+      // Initialize
+      populateForm();
+      runFullUnderwriting(state.lastQuestion);
+    })();
+  </script>
+</body>
+</html>
